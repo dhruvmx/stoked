@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+gen/
+.env*
+*.db*
+*.sqlite*
+*.bin
+*.onnx
+*.wav
+*.gguf
+*.log
+.DS_Store

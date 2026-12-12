@@ -1,0 +1,39 @@
+{
+  "productName": "Stoked",
+  "version": "0.1.0",
+  "identifier": "app.stoked.notes",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "title": "Stoked",
+        "width": 1320,
+        "height": 880
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "local",
+          "windows": ["main", "mini", "overlay"],
+          "permissions": [
+            "core:default",
+            "core:webview:allow-create-webview-window",
+            "core:window:allow-close",
+            "core:window:allow-set-focus",
+            "core:window:allow-start-dragging"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

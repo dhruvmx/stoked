@@ -1,0 +1,2 @@
+# npm owns the lockfile. Allow pnpm to run the local Tauri script.
+verifyDepsBeforeRun: false
