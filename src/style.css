@@ -734,3 +734,146 @@ kbd {
     flex-wrap: wrap;
   }
 }
+.auth-screen {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 14px;
+  background:
+    radial-gradient(ellipse 470px 340px at 50% 24%, #5143df28, transparent),
+    radial-gradient(ellipse 520px 300px at 60% 74%, #1bb9d410, transparent);
+}
+.auth-panel {
+  width: min(420px, 100%);
+  padding: 36px;
+  gap: 23px;
+  background: linear-gradient(135deg, #1b1b2bb8, #101017e0);
+  border-radius: 28px;
+}
+.auth-panel .brand {
+  display: flex;
+  margin: 0 0 5px;
+  font-size: 21px;
+  justify-content: start;
+  gap: 11px;
+}
+.auth-panel h1 {
+  font-size: 26px;
+}
+.auth-panel form,
+.provider-form {
+  display: grid;
+  gap: 16px;
+}
+.auth-panel label {
+  font-size: 13px;
+  font-weight: 500;
+  display: grid;
+  gap: 7px;
+}
+.auth-panel form input,
+.provider-form input[type="password"] {
+  width: 100%;
+  max-width: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #06060988;
+  font-size: 14px;
+}
+.auth-panel .primary {
+  padding: 12px;
+  margin-top: 4px;
+}
+.auth-link {
+  text-align: center;
+}
+.auth-link button,
+.password-field button {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #ccc2ff;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 44px !important;
+}
+.password-field button {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.auth-panel small svg {
+  height: 14px;
+}
+.space-picker,
+.space-list button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.space-picker {
+  margin-bottom: 14px;
+}
+.space-picker b,
+.space-list b {
+  height: 25px;
+  width: 25px;
+  border-radius: 7px;
+  flex: none;
+}
+.space-picker span,
+.space-list span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  flex: 1;
+}
+.space-list {
+  display: grid;
+  gap: 6px;
+  overflow: auto;
+  min-height: 45px;
+}
+.spaces {
+  max-height: 90vh;
+  overflow: auto;
+}
+.provider-form input[type="checkbox"] {
+  width: auto;
+}
+.profile div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 950px) {
+  .space-picker {
+    justify-content: center;
+  }
+  .space-picker span,
+  .space-picker svg {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .space-picker {
+    width: auto;
+    padding: 4px;
+    margin: 0 2px;
+  }
+  .auth-panel {
+    padding: 24px;
+  }
+  nav a {
+    padding: 6px;
+  }
+  nav {
+    min-width: 0;
+  }
+}

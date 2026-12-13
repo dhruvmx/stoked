@@ -162,6 +162,8 @@ fn main() {
         })
         .manage(audio::Session::default())
         .invoke_handler(tauri::generate_handler![
+            store::account,
+            store::put_account,
             store::load,
             store::save,
             store::search,

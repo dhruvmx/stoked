@@ -17,9 +17,199 @@ export const hooks: Record<string, string> = {
   Slack: "",
   HubSpot: "",
 };
-export let apiKey = "";
-export function key(k: string) {
-  apiKey = k;
+import {
+  accountId,
+  authenticate,
+  envelope,
+  makeSpace,
+  seal,
+  unlock,
+  type Session,
+} from "./vault";
+let session: Session | undefined;
+export function account() {
+  return session?.account;
+}
+export function current() {
+  return account()?.spaces.find((s) => s.id === account()?.current);
+}
+let temporary: Record<string, string> = {};
+export function credential(provider: string) {
+  return temporary[provider] || current()?.keys[provider] || "";
+}
+async function persist(s: Session) {
+  const encoded = await envelope(s);
+  if (desktop)
+    await invoke("put_account", {
+      id: s.id,
+      envelope: encoded,
+      previous: s.previous,
+      first: s.account.spaces[0].id,
+    });
+  else {
+    if (localStorage.getItem(s.id) !== s.previous)
+      throw Error("Account changed in another tab. Sign in again.");
+    localStorage.setItem(s.id, encoded);
+  }
+  s.previous = encoded;
+}
+export async function updateKey(
+  provider: string,
+  value: string,
+  remember: boolean,
+) {
+  if (!session || ui.changing) return;
+  ui.changing = true;
+  refresh();
+  try {
+    const next = { ...session, account: structuredClone(session.account) };
+    const space = next.account.spaces.find(
+      (s) => s.id === next.account.current,
+    )!;
+    delete space.keys[provider];
+    if (remember && value) space.keys[provider] = value.trim();
+    space.models[provider] = db.settings.model;
+    await persist(next);
+    session = next;
+    temporary[provider] = remember ? "" : value.trim();
+    notice(
+      value
+        ? remember
+          ? "API key saved for this workspace"
+          : "API key active for this session"
+        : "API key removed",
+    );
+  } finally {
+    ui.changing = false;
+    refresh();
+  }
+}
+async function readSpace(s: Session) {
+  const space = s.account.current;
+  const raw = desktop
+    ? await invoke<string | null>("load", { space })
+    : localStorage.getItem("stoked.data." + space);
+  if (raw)
+    return JSON.parse(
+      desktop ? raw : await unlock(s.key, space, raw),
+    ) as Workspace;
+  const fresh = initial(false);
+  fresh.settings.name = s.account.email.split("@")[0];
+  return fresh;
+}
+function reset(s?: Session, data = initial(false)) {
+  clearTimeout(timeout);
+  clearTimeout(delay);
+  delay = 0;
+  session = s;
+  db = data;
+  temporary = {};
+  history.length = 0;
+  Object.keys(hooks).forEach((k) => (hooks[k] = ""));
+  Object.assign(ui, {
+    phase: "Idle",
+    active: "",
+    elapsed: 0,
+    scope: "",
+    question: "",
+    refs: [],
+    answer: "",
+    notice: "",
+    consent: "",
+    expanded: false,
+    popup: false,
+    memo: false,
+    peek: [],
+    silent: false,
+    levels: [0, 0],
+  });
+  go("home");
+  refresh();
+}
+export async function login(email: string, password: string, create?: string) {
+  const id = await accountId(email);
+  const previous = desktop
+    ? await invoke<string | null>("account", { id })
+    : localStorage.getItem(id);
+  const s = await authenticate(email, password, previous, create);
+  if (!previous) {
+    const legacy = !desktop && localStorage.getItem("workspace");
+    if (legacy) {
+      const old = JSON.parse(legacy) as Workspace;
+      if (old.settings.name === "Elena Rostova")
+        old.settings.name = s.account.email.split("@")[0];
+      const storage = "stoked.data." + s.account.current;
+      const encrypted = await seal(
+        s.key,
+        s.account.current,
+        JSON.stringify(old),
+      );
+      if (localStorage.getItem("workspace") !== legacy)
+        throw Error("Workspace changed. Try again.");
+      localStorage.setItem(storage, encrypted);
+      try {
+        await persist(s);
+      } catch (e) {
+        localStorage.removeItem(storage);
+        throw e;
+      }
+      localStorage.removeItem("workspace");
+    } else await persist(s);
+  }
+  const data = await readSpace(s);
+  reset(s, data);
+  await purge();
+}
+export async function changeSpace(
+  action: "switch" | "create" | "rename" | "logout",
+  value = "",
+) {
+  if (!session || ui.changing) return;
+  if (
+    ui.busy ||
+    ui.progress ||
+    ui.consent ||
+    !["Idle", "Ready"].includes(ui.phase)
+  )
+    throw Error("Finish ongoing requests and recording first.");
+  ui.changing = true;
+  refresh();
+  try {
+    await save(true);
+    if (saveError)
+      throw Error("Could not save. Check storage before switching.");
+    if (action === "logout") {
+      reset();
+      return;
+    }
+    const next = { ...session, account: structuredClone(session.account) };
+    const a = next.account;
+    if (
+      action !== "switch" &&
+      a.spaces.some((x) => x.name.toLowerCase() === value.trim().toLowerCase())
+    )
+      throw Error("Choose a unique workspace name.");
+    if (action === "create") {
+      const added = makeSpace(value);
+      a.spaces.push(added);
+      a.current = added.id;
+    } else if (action === "switch") a.current = value;
+    const space = a.spaces.find((x) => x.id === a.current);
+    if (!space) throw Error("Workspace unavailable.");
+    if (action === "rename") {
+      space.name = makeSpace(value).name;
+      await persist(next);
+      session = next;
+      return;
+    }
+    const data = await readSpace(next);
+    await persist(next);
+    reset(next, data);
+    await purge();
+  } finally {
+    ui.changing = false;
+    refresh();
+  }
 }
 export let db: Workspace = initial(false);
 export const history: {
@@ -29,6 +219,7 @@ export const history: {
   refs: { m: Meeting; i: number }[];
 }[] = [];
 export const ui = {
+  changing: false,
   scope: "",
   question: "",
   phase: "Idle",
@@ -63,7 +254,7 @@ export const active = () => db.meetings.find((m) => m.id === ui.active);
 export function refresh() {
   version++;
   listeners.forEach((f) => f());
-  if (!mini && !overlay)
+  if (desktop && !mini && !overlay)
     channel.postMessage({
       phase: ui.phase,
       elapsed: ui.elapsed,
@@ -84,23 +275,38 @@ export function notice(message: unknown) {
     refresh();
   }, 6500);
 }
+let saveError = false;
 let pending = Promise.resolve(),
   delay = 0;
 export function save(reindex = false, wipe = false) {
+  if (!session) return;
+  const owner = session,
+    space = owner.account.current;
   clearTimeout(delay);
   refresh();
   const write = () => {
     const data = JSON.stringify(db);
     pending = pending
       .then(async () => {
-        if (desktop) await invoke("save", { data, reindex, wipe });
-        else localStorage.setItem("workspace", data);
+        if (desktop) await invoke("save", { space, data, reindex, wipe });
+        else
+          localStorage.setItem(
+            "stoked.data." + space,
+            await seal(owner.key, space, data),
+          );
+        saveError = false;
       })
-      .catch((e) => notice("Save failed · " + e));
+      .catch((e) => {
+        saveError = true;
+        notice("Save failed · " + e);
+      });
     return pending;
   };
   if (reindex || wipe) return write();
-  delay = window.setTimeout(write, 200);
+  delay = window.setTimeout(() => {
+    delay = 0;
+    void write();
+  }, 120);
 }
 export function go(route: string) {
   location.hash = "/" + route;
@@ -155,21 +361,40 @@ export async function download() {
     refresh();
   }
 }
-async function askModel(prompt: string) {
+export async function testConnection() {
+  if (ui.busy || ui.changing) return;
+  ui.busy = true;
+  refresh();
+  try {
+    const provider = db.settings.provider;
+    const result = await askModel("Reply with just OK.", true);
+    if (!result.trim()) throw Error("No text returned by " + provider);
+    notice(provider + " responded successfully.");
+  } catch (e) {
+    notice(e);
+  } finally {
+    ui.busy = false;
+    refresh();
+  }
+}
+async function askModel(prompt: string, testing = false) {
   const { provider, model } = db.settings;
+  const apiKey = credential(provider);
+  if (provider !== "Ollama" && !apiKey)
+    throw Error("Add your " + provider + " key in Settings → AI Models.");
   const approved =
     provider === "Ollama" ||
-    (desktop &&
-      !!apiKey &&
+    (!!apiKey &&
       confirm(
-        "Share the following prompt and meeting content with " +
+        (testing
+          ? "Send this test prompt without meeting data to "
+          : "Share the following prompt and meeting content with ") +
           provider +
           "? Their data policies apply.\n\n" +
           prompt.slice(0, 800) +
           (prompt.length > 800 ? "… (" + prompt.length + " characters)" : ""),
       ));
-  if (!approved)
-    throw Error("Cloud request skipped. Check desktop mode and session key.");
+  if (!approved) throw Error("Cloud request canceled.");
   if (desktop)
     return await invoke<string>("generate", {
       provider,
@@ -178,6 +403,20 @@ async function askModel(prompt: string) {
       prompt,
       approved,
     });
+  if (provider !== "Ollama") {
+    const res = await fetch("/api/stoked/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      redirect: "error",
+      body: JSON.stringify({ provider, model, key: apiKey, prompt, approved }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.answer)
+      throw Error(
+        data.error || "Run the local Stoked server to use cloud models.",
+      );
+    return String(data.answer);
+  }
   const response = await fetch("http://127.0.0.1:11434/api/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -204,6 +443,7 @@ export async function query(question: string, m?: Meeting) {
       .filter((s) => s.length > 2);
     if (desktop) {
       const ids = await invoke<[string, number][]>("search", {
+        space: current()!.id,
         query: question,
         scope: m?.id || "",
         semantic: db.settings.semantic,
@@ -276,6 +516,7 @@ export async function diarize(m: Meeting) {
   refresh();
   try {
     const turns = await invoke<[number, number, number][]>("diarize", {
+      space: current()!.id,
       id: m.id,
     });
     for (const line of m.lines) {
@@ -446,13 +687,20 @@ export function capture(title = "Untitled meeting", scheduled = false) {
     channel.postMessage("capture");
     return;
   }
-  if (!["Idle", "Ready"].includes(ui.phase) || ui.consent) return;
+  if (
+    !session ||
+    ui.changing ||
+    !["Idle", "Ready"].includes(ui.phase) ||
+    ui.consent
+  )
+    return;
   if (db.settings.confirm || scheduled) {
     ui.consent = title;
     refresh();
   } else void begin(title);
 }
 export async function begin(title: string) {
+  if (!session || ui.changing) return;
   if (!["Idle", "Ready"].includes(ui.phase)) return;
   ui.consent = "";
   ui.phase = "Starting";
@@ -475,6 +723,7 @@ export async function begin(title: string) {
     }
     if (desktop)
       await invoke("start", {
+        space: current()!.id,
         id: m.id,
         mic: s.mic,
         system: s.system,
@@ -554,12 +803,12 @@ export function purge(all = false) {
   if (all) {
     if (
       !confirm(
-        "Permanently delete local meetings, audio, settings, templates and tasks? External exports and downloaded models remain.",
+        "Clear meetings, audio, settings, templates and tasks in this workspace? Saved provider keys, other workspaces, external exports and models remain.",
       )
     )
       return;
     db = initial(false);
-    apiKey = "";
+    temporary = {};
     Object.keys(hooks).forEach((k) => (hooks[k] = ""));
     ui.active = "";
     ui.phase = "Idle";
@@ -575,6 +824,7 @@ export function purge(all = false) {
 }
 export async function boot() {
   if (mini || overlay) {
+    if (!desktop) return;
     channel.onmessage = (e) => {
       if (typeof e.data === "object") {
         Object.assign(ui, e.data);
@@ -584,12 +834,9 @@ export async function boot() {
     channel.postMessage("sync");
     return;
   }
-  const raw = desktop
-    ? await invoke<string | null>("load")
-    : localStorage.getItem("workspace");
-  db = raw ? JSON.parse(raw) : initial();
-  await purge();
+
   channel.onmessage = (e) => {
+    if (!desktop || !session) return;
     if (e.data === "sync") refresh();
     else if (e.data === "popup") window.dispatchEvent(new Event("quick"));
     else if (typeof e.data === "string") void control(e.data);
@@ -640,6 +887,9 @@ export async function boot() {
       80,
     );
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && delay) save(true);
+  });
   window.addEventListener("pagehide", () => {
     if (delay) save(true);
   });
@@ -656,6 +906,6 @@ export async function boot() {
       }
   }, 500);
   setInterval(() => {
-    if (db.settings.days) purge();
+    if (session && db.settings.days) purge();
   }, 3600000);
 }

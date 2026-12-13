@@ -1,13 +1,65 @@
 use super::*;
 use rusqlite::{params, Connection, OptionalExtension};
-fn open(app: &AppHandle) -> Result<Connection, String> {
-    let db = Connection::open(dir(app)?.join("stoked.db")).map_err(err)?;
+fn accounts(app: &AppHandle) -> Result<Connection, String> {
+    let db = Connection::open(dir(app)?.join("accounts.db")).map_err(err)?;
+    db.execute_batch("PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY, envelope TEXT NOT NULL, legacy TEXT UNIQUE)").map_err(err)?;
+    Ok(db)
+}
+#[tauri::command]
+pub fn account(app: AppHandle, id: String) -> Result<Option<String>, String> {
+    accounts(&app)?
+        .query_row("SELECT envelope FROM accounts WHERE id=?", [id], |r| {
+            r.get(0)
+        })
+        .optional()
+        .map_err(err)
+}
+#[tauri::command]
+pub fn put_account(
+    app: AppHandle,
+    id: String,
+    envelope: String,
+    previous: Option<String>,
+    first: String,
+) -> Result<(), String> {
+    let db = accounts(&app)?;
+    let count=if let Some(old)=previous{
+ db.execute("UPDATE accounts SET envelope=? WHERE id=? AND envelope=?",params![envelope,id,old])
+ }else{
+ db.execute("INSERT OR IGNORE INTO accounts SELECT ?,?,CASE WHEN NOT EXISTS(SELECT 1 FROM accounts) THEN ? ELSE NULL END",params![id,envelope,first])
+ }.map_err(err)?;
+    if count != 1 {
+        return Err("Account changed. Sign in again.".into());
+    }
+    Ok(())
+}
+// The first account keeps the original database and audio in place.
+pub fn folder(app: &AppHandle, space: &str) -> Result<PathBuf, String> {
+    if space.len() != 36 || !space.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
+        return Err("Invalid workspace".into());
+    }
+    let legacy: bool = accounts(app)?
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM accounts WHERE legacy=?)",
+            [space],
+            |r| r.get(0),
+        )
+        .map_err(err)?;
+    if legacy {
+        return dir(app);
+    }
+    let p = dir(app)?.join("workspaces").join(space);
+    std::fs::create_dir_all(&p).map_err(err)?;
+    Ok(p)
+}
+fn open(app: &AppHandle, space: &str) -> Result<Connection, String> {
+    let db = Connection::open(folder(app, space)?.join("stoked.db")).map_err(err)?;
     db.execute_batch("PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS semantic(body TEXT PRIMARY KEY, v BLOB); CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY,data TEXT); CREATE VIRTUAL TABLE IF NOT EXISTS quotes USING fts5(body,meeting UNINDEXED,idx UNINDEXED); CREATE TABLE IF NOT EXISTS vectors(id INTEGER PRIMARY KEY,v BLOB);").map_err(err)?;
     Ok(db)
 }
 #[tauri::command]
-pub fn load(app: AppHandle) -> Result<Option<String>, String> {
-    open(&app)?
+pub fn load(app: AppHandle, space: String) -> Result<Option<String>, String> {
+    open(&app, &space)?
         .query_row("SELECT data FROM workspace WHERE id=1", [], |r| r.get(0))
         .optional()
         .map_err(err)
@@ -28,8 +80,14 @@ fn embedding(text: &str) -> Vec<u8> {
     v.iter().flat_map(|n| n.to_le_bytes()).collect()
 }
 #[tauri::command]
-pub async fn save(app: AppHandle, data: String, reindex: bool, wipe: bool) -> Result<(), String> {
-    let mut db = open(&app)?;
+pub async fn save(
+    app: AppHandle,
+    space: String,
+    data: String,
+    reindex: bool,
+    wipe: bool,
+) -> Result<(), String> {
+    let mut db = open(&app, &space)?;
     let tx = db.transaction().map_err(err)?;
     tx.execute("REPLACE INTO workspace VALUES(1,?)", [&data])
         .map_err(err)?;
@@ -71,7 +129,10 @@ pub async fn save(app: AppHandle, data: String, reindex: bool, wipe: bool) -> Re
         db.execute_batch("VACUUM").map_err(err)?;
     }
     if reindex || wipe {
-        for entry in std::fs::read_dir(dir(&app)?).map_err(err)?.flatten() {
+        for entry in std::fs::read_dir(folder(&app, &space)?)
+            .map_err(err)?
+            .flatten()
+        {
             let path = entry.path();
             if path.file_stem().and_then(|s| s.to_str()).is_some_and(|s| {
                 s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
@@ -91,11 +152,12 @@ pub async fn save(app: AppHandle, data: String, reindex: bool, wipe: bool) -> Re
 #[tauri::command]
 pub async fn search(
     app: AppHandle,
+    space: String,
     query: String,
     scope: String,
     semantic: bool,
 ) -> Result<Vec<(String, usize)>, String> {
-    let db = open(&app)?;
+    let db = open(&app, &space)?;
     let lexical = ranked(&db, &query, &scope)?;
     if !semantic {
         return Ok(lexical);

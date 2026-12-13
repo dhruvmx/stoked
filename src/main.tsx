@@ -169,6 +169,8 @@ function Levels() {
     </div>
   );
 }
+import { SignIn, Switcher } from "./account";
+import { account, current } from "./runtime";
 function App() {
   useSyncExternalStore(subscribe, snapshot);
   if (overlay)
@@ -195,6 +197,7 @@ function App() {
       </div>
     );
   if (mini) return <Mini />;
+  if (!account()) return <SignIn />;
   const [path, id] = route(),
     page = path || "home",
     m = db.meetings.find((x) => x.id === id);
@@ -209,6 +212,7 @@ function App() {
           </b>
           Stoked
         </div>
+        <Switcher key={current()!.id} />
         <button
           className="primary new"
           onClick={() => (live ? control("open") : capture())}
@@ -307,7 +311,7 @@ function App() {
         </button>
       )}
       {ui.popup && <Mini />}
-      <main>
+      <main key={current()!.id}>
         {page === "meetings" ? (
           m ? (
             <Workspace m={m} key={m.id} />
@@ -408,6 +412,7 @@ if (!mini && !overlay) {
 
   if (!location.hash) go("home");
   window.addEventListener("keydown", (e) => {
+    if (!account()) return;
     if (e.key === "Escape") {
       ui.popup = false;
       ui.consent = "";

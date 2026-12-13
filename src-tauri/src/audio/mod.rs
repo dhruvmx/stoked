@@ -1,12 +1,12 @@
 use super::*;
 mod loopback;
 #[tauri::command]
-pub async fn diarize(app: AppHandle, id: String) -> Result<Value, String> {
+pub async fn diarize(app: AppHandle, space: String, id: String) -> Result<Value, String> {
     if id.len() != 36 || !id.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
         return Err("Invalid meeting id".into());
     }
     let folder = dir(&app)?;
-    let wav = folder.join(format!("{id}.wav"));
+    let wav = store::folder(&app, &space)?.join(format!("{id}.wav"));
     if !wav.is_file() {
         return Err("Diarization requires retained WAV audio".into());
     }
@@ -201,6 +201,7 @@ fn sherpa(app: &AppHandle) -> Result<Recognizer, String> {
 #[tauri::command]
 pub async fn start(
     app: AppHandle,
+    space: String,
     state: tauri::State<'_, Session>,
     id: String,
     mic: String,
@@ -260,8 +261,11 @@ pub async fn start(
         };
         let mut file = if keep {
             Some(
-                hound::WavWriter::create(dir(&app)?.join(format!("{id}.wav")), spec())
-                    .map_err(err)?,
+                hound::WavWriter::create(
+                    store::folder(&app, &space)?.join(format!("{id}.wav")),
+                    spec(),
+                )
+                .map_err(err)?,
             )
         } else {
             None

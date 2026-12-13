@@ -1,6 +1,6 @@
 # Stoked
 
-A local-first meeting notebook for Tauri 2 and the web. The React 19 interface runs on Vite, TypeScript, Tailwind 4 and Framer Motion. The Rust application owns capture, SQLite, transcription and AI requests. No account, telemetry or meeting bot is required.
+A local-first meeting notebook for Tauri 2 and the web. The React 19 interface runs on Vite, TypeScript, Tailwind 4 and Framer Motion. The Rust application owns capture, SQLite, transcription and AI requests. Sign in locally without Google, telemetry or a meeting bot.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/#/home. The browser uses localStorage and Web Audio. Microphone levels and optional shared-tab audio are real. Speech activity produces labeled simulation rows. Disable automatic audio deletion to download WebM on stop. The browser does not run native speech models. Browser storage and desktop storage are separate. Keep one tab open for editing.
+Open http://127.0.0.1:5173/#/home when Vite listens on IPv4, or use the exact local URL Vite prints. Stick with one address. Browsers isolate data by hostname and port. The browser uses localStorage and Web Audio. Microphone levels and optional shared-tab audio are real. Speech activity produces labeled simulation rows. Disable automatic audio deletion to download WebM on stop. The browser does not run native speech models. Browser storage and desktop storage are separate. Keep one tab open for editing.
 
 For desktop, install [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), stable Rust, CMake, a C++ compiler and libclang for bindgen. Use MSVC on Windows. Linux also needs ALSA development headers. Stop the web dev command before running desktop since Tauri starts Vite on the same port.
 
@@ -21,6 +21,19 @@ pnpm tauri dev
 
 The npm equivalent is `npm run tauri -- dev`. CPU Whisper is enabled by default. Use `npm run tauri -- dev --features metal` on a configured Mac or `--features vulkan` with a Vulkan SDK. A Rust build with `--no-default-features` looks for whisper-cli on PATH.
 
+## Local accounts and workspaces
+
+Choose **Create account**, enter an email identifier, choose a workspace name and use a password with at least 12 characters. This creates a local account in this browser origin or desktop app. There is no email verification, reset service, cloud account or team sharing. Keep your password safe. Reloading signs you out. The first account inherits the previous local notebook, including any sample content. Create it before sharing the device. Other accounts and new workspaces start empty.
+
+Open the workspace name above New Capture to create, rename or switch workspaces, or sign out. Each workspace has separate meetings, tasks, search, templates, calendar and provider keys. Finish recording and pending AI requests before switching. Clearing workspace data leaves the local account, saved keys and other workspaces in place. Use Remove key to delete each saved credential.
+
+## Bring your own API key
+
+1. In **Settings → AI Models**, select OpenAI, Anthropic, Gemini or Groq and enter a model ID available to your account. Ollama remains the default.
+2. Paste your personal API key. Choose **Use for session**, or check **Save encrypted** and select **Save key**. A session key replaces a saved key for that provider. Temporary keys clear when you switch workspaces, sign out or reload.
+3. **Test connection** sends a short prompt without meeting data after confirmation. Cloud requests may cost money. Requests use the desktop Rust client or the localhost Vite server in development and preview. A static dist folder alone cannot proxy BYOK requests.
+4. Select **Generate notes** or ask about a meeting. Confirm the destination and preview before sending. Secrets are excluded from meeting exports. Do not put API keys into notes or templates.
+
 ## First capture
 
 1. Review Settings → Audio & Bot-Free Capture. Check your microphone, recording consent and retention choices. Enable system audio if appropriate. The default is microphone only.
@@ -29,7 +42,7 @@ The npm equivalent is `npm run tauri -- dev`. CPU Whisper is enabled by default.
 4. Select New Capture. Inform participants and obtain the necessary permissions before recording. Use the island to highlight the last completed quote, mark incoming segments as voice memos, ask for a recap, or stop. A quiet mic triggers a warning after roughly three seconds. Silence can also mean nobody is talking.
 5. Ask AI with Ctrl/Cmd K. Click a result to return to the source line. Transcript timestamps mark voiced chunks, not word boundaries. Clips reference text. The local model refreshes notes every eight segments and at stop when available. Review generated assignments before sharing.
 
-Sample meetings are labeled. Settings → Storage lets you export or clear them. Calendar import reads future local or UTC DTSTART entries in an .ics file. Import replaces the schedule. Refresh by importing again. Recurrence expansion, named time zones and account sync are not implemented. Auto-Capture prompts at the scheduled time while Stoked is running and idle. It never bypasses consent. Phase 2 authentication and sync are represented by the PhaseTwoSync interface. There is no Google login.
+Sample meetings are labeled. Settings → Storage lets you export or clear them. Calendar import reads future local or UTC DTSTART entries in an .ics file. Import replaces the schedule. Refresh by importing again. Recurrence expansion, named time zones and account sync are not implemented. Auto-Capture prompts at the scheduled time while Stoked is running and idle. It never bypasses consent. Cloud sync remains reserved for Phase 2. There is no Google login.
 
 ## Audio and models
 
@@ -41,9 +54,9 @@ Sample meetings are labeled. Settings → Storage lets you export or clear them.
 
 ## Privacy and integrations
 
-Local data is unencrypted. Protect your OS account. Automatic audio deletion means raw audio is processed in memory without retaining a recording. When retention is enabled, desktop WAVs are removed with expired meetings at startup or hourly while idle. Database reset clears workspace data, indexes, cached vectors and retained WAVs. It does not erase downloaded models, exported files, browser downloads, backups, provider logs or third-party copies.
+Account metadata, remembered API keys and browser workspace contents use AES-GCM with a key derived via PBKDF2-SHA256 (600,000 iterations and a random per-account salt). Desktop meeting databases and retained audio are separate per workspace and unencrypted on disk. Local sign-in does not protect against another user with filesystem access, malicious browser extensions or a compromised device. Protect your OS account. Automatic audio deletion means raw audio is processed in memory without retaining a recording. When retention is enabled, desktop WAVs are removed with expired meetings at startup or hourly while idle. Database reset clears workspace data, indexes, cached vectors and retained WAVs. It does not erase downloaded models, exported files, browser downloads, backups, provider logs or third-party copies.
 
-Use locally installed Ollama models for offline operation. The desktop cloud providers require a session-only key and explicit confirmation for each prompt. Cloud models, webhooks and local model services are operated independently. Review their terms before sharing sensitive information. Templates, notes and transcript excerpts can contain untrusted text. Stoked does not execute model outputs.
+Use locally installed Ollama models for offline operation. Cloud providers require a personal API key and explicit confirmation for each prompt. Cloud models, webhooks and local model services are operated independently. Review their terms before sharing sensitive information. Templates, notes and transcript excerpts can contain untrusted text. Stoked does not execute model outputs.
 
 Workflows accepts session-only HTTPS webhook endpoints. Action Items sends a confirmed JSON payload with a single `text` field. Use an incoming Slack webhook or configure an automation bridge to map this payload into Notion, Linear or HubSpot. These are generic webhook destinations. No provider OAuth or native CRM schema management is included. Browser endpoints must support CORS.
 

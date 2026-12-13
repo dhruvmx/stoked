@@ -3,8 +3,7 @@ import { Plus, Download, Trash2, Copy } from "lucide-react";
 import {
   db,
   ui,
-  key,
-  apiKey,
+  current,
   save,
   refresh,
   notice,
@@ -15,6 +14,7 @@ import {
   desktop,
 } from "./runtime";
 import { disclosure, models, legal, markdown } from "./model";
+import { ProviderKey } from "./account";
 import { Toggle } from "./pages";
 export function Workflows() {
   const [name, set] = useState("");
@@ -321,14 +321,13 @@ export function Settings() {
             <select
               value={s.provider}
               onChange={(e) => {
-                key("");
                 s.provider = e.target.value;
-                s.model = models[s.provider];
+                s.model = current()?.models[s.provider] || models[s.provider];
                 save();
               }}
             >
               {Object.keys(models)
-                .filter((k) => desktop || k === "Ollama")
+
                 .map((k) => (
                   <option key={k}>{k}</option>
                 ))}
@@ -351,17 +350,7 @@ export function Settings() {
             ))}
           </datalist>
           {s.provider !== "Ollama" ? (
-            <label className="row">
-              Session API key
-              <input
-                type="password"
-                value={apiKey}
-                onChange={(e) => {
-                  key(e.target.value);
-                  refresh();
-                }}
-              />
-            </label>
+            <ProviderKey key={s.provider} provider={s.provider} />
           ) : (
             <p>
               Run Ollama locally on port 11434 with the selected model
@@ -416,7 +405,7 @@ export function Settings() {
               Export Markdown
             </button>
             <button className="danger" onClick={() => purge(true)}>
-              Nuke Local Database
+              Clear current workspace
             </button>
           </div>
         </article>
@@ -433,8 +422,8 @@ export function Settings() {
         <article>
           <h2>Billing & License</h2>
           <p>
-            Local edition · MIT license. Billing, accounts and workspace sync
-            are reserved for Phase 2.
+            Local edition · MIT license. Billing and workspace sync are reserved
+            for Phase 2.
           </p>
         </article>
       )}
