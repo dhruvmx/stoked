@@ -597,3 +597,20 @@ footer a {
 .cue{display:flex;align-items:center;gap:9px;color:#ffc39e;background:#ff803e0d;border:1px solid #ff914536;border-radius:99px;font:13px monospace;padding:7px 13px;margin-bottom:14px}
 .cue:hover{background:#472814;box-shadow:inset 0 1px #ffb58555}
 @media(min-width:801px){#glass{right:-17%}}
+.mobile-open{display:none}
+@media(max-width:800px){
+.buttons .mobile-open{display:flex}
+.buttons .win{display:none}
+footer .wordmark{order:-1}
+header{flex-wrap:wrap;row-gap:10px}
+header nav{display:flex;order:3;width:100%;justify-content:space-between;font-size:13px}
+.hero{padding-top:38px}
+.skip:focus{top:120px}
+}
+@media(min-width:1100px){
+#product{display:grid;grid-template-columns: .95fr 1.05fr;gap:6%}
+#product h2{font-size:clamp(50px,4.5vw,78px)}
+.steps{width:100%;margin:0}
+.steps div{display:block}
+.steps p{margin-top:10px}
+}
