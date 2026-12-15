@@ -28,6 +28,8 @@ import {
   boot,
   begin,
   subscribe,
+  subscribeMeters,
+  readMeters,
   snapshot,
   route,
   go,
@@ -72,10 +74,11 @@ async function popup() {
   win.once("tauri://error", (e) => notice(e.payload));
 }
 function Wave() {
+  const levels = useSyncExternalStore(subscribeMeters, readMeters);
   return (
     <span className="wave">
       {[0.45, 0.85, 0.55, 1, 0.68, 0.4, 0.75, 0.35].map((v, i) => (
-        <i key={i} style={{ height: 3 + v * Math.max(...ui.levels) * 25 }} />
+        <i key={i} style={{ height: 3 + v * Math.max(...levels) * 25 }} />
       ))}
     </span>
   );
@@ -159,9 +162,10 @@ function Mini() {
   );
 }
 function Levels() {
+  const levels = useSyncExternalStore(subscribeMeters, readMeters);
   return (
     <div>
-      {ui.levels.map((x, i) => (
+      {levels.map((x, i) => (
         <div key={i} className="meter">
           <div style={{ width: 100 * x + "%" }} />
         </div>
@@ -309,7 +313,7 @@ function App() {
         </button>
       )}
       {ui.popup && <Mini />}
-      <main key={current()!.id}>
+      <main key={`${current()!.id}-${page}`}>
         {page === "meetings" ? (
           m ? (
             <Workspace m={m} key={m.id} />

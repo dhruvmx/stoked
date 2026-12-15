@@ -585,11 +585,24 @@ let streams: MediaStream[] = [],
   frame = 0,
   started = 0,
   quiet = 0;
+const meters = new Set<() => void>();
+export function subscribeMeters(cb: () => void) {
+  meters.add(cb);
+  return () => {
+    meters.delete(cb);
+  };
+}
+export const readMeters = () => ui.levels;
 function levels(values: number[]) {
   ui.levels = values.map((x) => Math.min(1, x * 9));
   quiet = values[0] < 0.001 ? quiet + 1 : 0;
-  ui.silent = quiet > 30;
-  refresh();
+  if (ui.silent !== quiet > 30) {
+    ui.silent = quiet > 30;
+    refresh();
+  } else {
+    meters.forEach((fn) => fn());
+    if (desktop) channel.postMessage({ meters: ui.levels });
+  }
 }
 async function devices() {
   ui.devices = desktop
@@ -857,6 +870,11 @@ export async function boot() {
     if (!desktop) return;
     channel.onmessage = (e) => {
       if (typeof e.data === "object") {
+        if (Array.isArray(e.data?.meters)) {
+          ui.levels = e.data.meters;
+          meters.forEach((fn) => fn());
+          return;
+        }
         Object.assign(ui, e.data);
         refresh();
       }

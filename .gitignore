@@ -8,6 +8,7 @@ gen/
 *.bin
 *.onnx
 *.wav
+!/public/product-sync.wav
 *.gguf
 *.log
 .DS_Store

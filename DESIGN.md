@@ -9,7 +9,7 @@ Scores use originality, fit, feasibility, portability (low portability preferred
 
 ## Concept card
 Idea — let a person scrub the conversation to see what survives a meeting.
-Metaphor — hot glass holds the shape of a voice.
+Metaphor — a copper filament traces a continuous conversation. The landing canvas projects a three-dimensional trefoil, with a still pose for reduced motion. Product sync uses synthetic dialogue generated offline with Kokoro-82M (af_heart and am_michael). The media clock drives the transcript and sampled waveform.
 Signature — one time cursor controls a sample transcript and highlighted sound bars.
 Emotion — warmth, then clarity.
 Motion verb — press and release, fast contact with an eased return.

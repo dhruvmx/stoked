@@ -503,6 +503,9 @@ export function Ask({ m }: { m?: Meeting }) {
   );
 }
 export function Workspace({ m }: { m: Meeting }) {
+  const speakers = new Map<string, number>();
+  for (const { speaker } of m.lines)
+    if (!speakers.has(speaker)) speakers.set(speaker, speakers.size);
   const index = Number(route()[2]);
   const live = m === active() && ui.phase === "Recording";
   useEffect(() => {
@@ -526,8 +529,7 @@ export function Workspace({ m }: { m: Meeting }) {
           />
           <p>
             {live ? "Live recording · " : ""}
-            {day(m.date)} · {time(m.date)} ·{" "}
-            {new Set(m.lines.map((l) => l.speaker)).size} speakers{" "}
+            {day(m.date)} · {time(m.date)} · {speakers.size} speakers{" "}
             {m.sample ? "· Sample" : ""}
           </p>
         </div>
@@ -645,9 +647,7 @@ export function Workspace({ m }: { m: Meeting }) {
                   <strong
                     style={{
                       color: ["#67e8f9", "#c4b5fd", "#6ee7b7", "#fcd19a"][
-                        Array.from(
-                          new Set(m.lines.map((x) => x.speaker)),
-                        ).indexOf(l.speaker) % 4
+                        (speakers.get(l.speaker) ?? 0) % 4
                       ],
                     }}
                   >

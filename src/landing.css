@@ -139,20 +139,7 @@ nav {
   padding: 7.2vw 0 7.8vw;
   isolation: isolate;
 }
-#glass {
-  position: absolute;
-  right: -14%;
-  width: 74%;
-  height: auto;
-  z-index: -1;
-  top: 50%;
-  translate: 0 -50%;
-  mix-blend-mode: screen;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, black 26%),
-    linear-gradient(transparent, black 6%, black 82%, transparent);
-  mask-composite: intersect;
-}
+
 .hero-copy {
   position: relative;
 }
@@ -398,9 +385,7 @@ footer {
   .hero-copy p {
     max-width: 360px;
   }
-  #glass {
-    right: -21%;
-  }
+
   .steps {
     width: 100%;
   }
@@ -446,13 +431,7 @@ footer {
     font-size: clamp(43px, 12.6vw, 84px);
     margin: 20px 0;
   }
-  #glass {
-    top: auto;
-    bottom: -6vw;
-    translate: 0;
-    width: 116%;
-    right: -9%;
-  }
+
   .buttons {
     margin-top: 24px;
     gap: 8px;
@@ -538,18 +517,11 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
-    translate: none !important;
+    translate: none;
     scale: none !important;
   }
-  #glass {
-    translate: 0 -50% !important;
-  }
 }
-@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
-  #glass {
-    translate: 0 !important;
-  }
-}
+
 .skip:focus {
   top: 104px;
   left: 6%;
@@ -587,13 +559,7 @@ header a,
 footer a {
   min-height: 26px;
 }
-@media (min-width: 801px) {
-  #glass {
-    mask-image:
-      linear-gradient(90deg, transparent 4%, black 31%),
-      linear-gradient(transparent, black 6%, black 82%, transparent);
-  }
-}
+
 .cue {
   display: flex;
   align-items: center;
@@ -610,11 +576,7 @@ footer a {
   background: #472814;
   box-shadow: inset 0 1px #ffb58555;
 }
-@media (min-width: 801px) {
-  #glass {
-    right: -17%;
-  }
-}
+
 .mobile-open {
   display: none;
 }
@@ -689,5 +651,38 @@ footer a {
 @media (max-width: 800px) {
   .steps .cue {
     min-height: 44px;
+  }
+}
+
+#glass {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  translate: 0 -50%;
+  right: -5%;
+  width: 53%;
+  height: 97%;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, #ff4c0017, transparent);
+}
+@media (max-width: 800px) {
+  .hero {
+    padding-bottom: 69vw;
+  }
+  #glass {
+    width: 100%;
+    height: 67vw;
+    top: auto;
+    bottom: 0;
+    right: 0;
+    translate: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  #bars i {
+    transition: background-color 100ms linear;
   }
 }

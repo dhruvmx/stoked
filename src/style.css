@@ -3,7 +3,7 @@
   color-scheme: dark;
   --edge: rgba(255, 255, 255, 0.06);
   --muted: #a6a7ba;
-  --violet: #b2a2ff;
+  --violet: #ffa36d;
   --mint: #68edbe;
   --cyan: #68dcf5;
   font:
@@ -14,8 +14,8 @@
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 520px 460px at 26% 7%, #4f46e52b, transparent),
-    radial-gradient(ellipse 520px 530px at 95% 96%, #06b6d41c, transparent),
+    radial-gradient(ellipse 520px 460px at 26% 7%, #ef632018, transparent),
+    radial-gradient(ellipse 520px 530px at 95% 96%, #b0692412, transparent),
     #050507;
   background-attachment: fixed;
 }
@@ -318,7 +318,7 @@ a > svg {
   transition: 0.18s;
 }
 [role="switch"][aria-checked="true"] {
-  background: #7864ec;
+  background: #ce5315;
 }
 [aria-checked="true"] i {
   transform: translateX(15px);
@@ -535,6 +535,7 @@ kbd {
   margin: 3px;
 }
 .meter div {
+  transition: width 100ms linear;
   height: 100%;
   background: var(--mint);
 }
@@ -970,6 +971,14 @@ button:disabled {
   .island button:first-child {
     gap: 4px;
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main, .auth-panel { animation: arrive 220ms cubic-bezier(.2,.75,.3,1); }
+  nav a { transition: background-color 160ms, color 160ms; }
+}
+@keyframes arrive {
+  from { opacity: .65; translate: 0 4px; }
+  to { opacity: 1; translate: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
