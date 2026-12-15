@@ -1,12 +1,40 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Stoked</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stoked | Bot-free AI meeting notes</title>
+<meta name="description" content="Capture decisions, find quotes and follow up on meetings. Use local AI on Windows or bring your own API key in the browser.">
+<link rel="icon" href="/mark.svg"><link rel="canonical" href="https://stoked-dhruvmx.vercel.app/">
+<meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://stoked-dhruvmx.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="Stoked | Bot-free AI meeting notes"><meta property="og:image" content="https://stoked-dhruvmx.vercel.app/voice.webp">
+<meta property="og:description" content="Keep your conversation private with local transcription and searchable meeting notes.">
+<style>.app-mode #site{display:none}body{margin:0;background:#080807;color:#faf9f5}#site{visibility:hidden}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stoked","applicationCategory":"BusinessApplication","operatingSystem":"Windows, Web","url":"https://stoked-dhruvmx.vercel.app/"}</script>
+<script>if(location.hash.startsWith('#/')||window.__TAURI_INTERNALS__)document.documentElement.className='app-mode'</script>
+</head>
+<body><div id="root"><div id="site">
+<a class="skip" href="#content">Skip to content</a>
+<header><a href="/" class="wordmark"><img src="/mark.svg" alt="" width="33" height="33">Stoked</a>
+<nav aria-label="Main"><a href="#product">How it works</a><a href="#privacy">Privacy</a><a href="https://github.com/dhruvmx/stoked">GitHub ↗</a></nav>
+<div class="links"><a href="#/home">Sign in</a><a class="pill light" href="#/signup">Get started <span>↗</span></a></div></header>
+<main id="content" tabindex="-1">
+<section class="hero">
+<img id="glass" src="/voice.webp" fetchpriority="high" width="1672" height="941" alt="">
+<div class="hero-copy"><div class="eyebrow intro"><i></i> Bot-free AI meeting notes</div>
+<h1 class="intro">You talk.<br>We take notes<span>.</span></h1>
+<p class="intro">Turn conversations into searchable transcripts, key decisions and follow-ups. No bot joins your call.</p>
+<div class="buttons intro"><a class="pill hot" href="https://github.com/dhruvmx/stoked/releases/latest/download/Stoked-Windows-x64.zip"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 4l9-1v8H2zm10-1 10-1v9H12zM2 12h9v9l-9-1zm10 0h10v10l-10-1z"/></svg>Download for Windows</a><button id="demo" class="pill dark"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 3L17 10 5 17Z" fill="currentColor"/></svg>See it in action</button></div>
+</div></section>
+<section id="example" aria-label="Interactive meeting example">
+<div class="transport"><button id="play" aria-label="Play example"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 3L17 10 5 17Z"/><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
+<div class="meeting"><strong>Product sync</strong><small>Sample transcript</small></div>
+<div class="seek"><div id="bars" aria-hidden="true"></div><input id="time" aria-label="Sample timeline in seconds" type="range" min="0" max="18" step=".1" value="0"></div><small class="clock"><span id="stamp">00:00</span> / 00:18</small></div>
+<div class="sample-text"><div><small><i></i><span id="speaker">Maya</span></small><p id="said">Let’s open early access on Thursday, starting with the design team.</p></div>
+<div><small id="type">Decision</small><p id="note">Early access starts Thursday.</p></div></div></section>
+<section id="product"><h2>From the first word<br>to the follow-up<span>.</span></h2>
+<div class="steps"><div><h3><button class="cue" data-time="0" aria-label="Jump to 00:00 · Maya"><img src="/mark.svg" width="19" height="19" alt="">00:00 · Maya ↗</button>Capture the decision</h3><p>“Let’s open early access on Thursday.” With everyone’s permission, Stoked transcribes the call from your microphone and system audio on Windows.</p></div><div><h3><button class="cue" data-time="6" aria-label="Jump to 00:06 · Theo"><img src="/mark.svg" width="19" height="19" alt="">00:06 · Theo ↗</button>Find the exact quote</h3><p>“I’ll send the invite list to Maya by Wednesday afternoon.” Ask who owns the list, then open the timestamp to check the answer.</p></div><div><h3><button class="cue" data-time="12" aria-label="Jump to 00:12 · Maya"><img src="/mark.svg" width="19" height="19" alt="">00:12 · Maya ↗</button>Close the loop</h3><p>“Can we check the first round of feedback?” Turn the question into a task, assign a reviewer and export it to Markdown.</p></div></div></section>
+<section id="privacy"><h2>Know where<br>your words go<span>.</span></h2><div>
+<details open><summary>Can I work offline?</summary><p>Yes. On Windows, download a Whisper model and install Ollama first. Desktop meeting files stay on your device and are unencrypted on disk. Protect your computer account.</p></details>
+<details><summary>What happens in the browser?</summary><p>Manual notes work without an API key. Browser workspaces are encrypted locally. Optional speech recognition sends audio through our server to OpenAI or Groq after you approve. Cloud summaries also require approval.</p></details>
+<details><summary>Do I need a subscription?</summary><p>Stoked is open source. Local models require no subscription. If you use your own API key, your provider may charge for usage.</p></details>
+<details><summary>Can I sync across devices?</summary><p>Accounts are local to your desktop app or browser address. Export a copy from Settings before clearing browser data. We cannot recover lost passwords.</p></details></div></section>
+</main><footer><a class="wordmark" href="/"><img src="/mark.svg" width="30" height="30" alt="">Stoked</a><a href="https://github.com/dhruvmx/stoked/releases/latest">Windows release ↗</a><a href="#/home">Open workspace ↗</a></footer></div></div>
+<script type="module" src="/src/entry.ts"></script></body></html>

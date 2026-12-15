@@ -28,7 +28,7 @@ import {
 } from "./runtime";
 
 export function SignIn() {
-  const [create, mode] = useState(false),
+  const [create, mode] = useState(location.hash === "#/signup"),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [visible, reveal] = useState(false);
@@ -56,12 +56,10 @@ export function SignIn() {
   return (
     <div className="auth-screen">
       <article className="auth-panel">
-        <div className="brand">
-          <b>
-            <AudioLines />
-          </b>
+        <a className="brand" href={desktop ? "#/home" : "/"}>
+          <img src="/mark.svg" width="34" height="34" alt="" />
           Stoked
-        </div>
+        </a>
         <div>
           <h1>{create ? "Create an account" : "Sign in to Stoked"}</h1>
           <p>

@@ -206,12 +206,10 @@ function App() {
   return (
     <>
       <aside>
-        <div className="brand">
-          <b>
-            <AudioLines />
-          </b>
+        <a className="brand" href="#/home" aria-label="Stoked home">
+          <img src="/mark.svg" width="32" height="32" alt="" />
           Stoked
-        </div>
+        </a>
         <Switcher key={current()!.id} />
         <button
           className="primary new"
@@ -348,7 +346,9 @@ function App() {
             </p>
             {!desktop && (
               <small className="amber">
-                Browser audio · simulated transcription
+                {s.webSpeech && s.webSpeech !== "Off"
+                  ? s.webSpeech + " cloud transcription · approval required"
+                  : "Manual notes · transcription off"}
               </small>
             )}
             <Disclosure />
@@ -411,6 +411,10 @@ if (!mini && !overlay) {
   }
 
   if (!location.hash) go("home");
+  if (!desktop)
+    window.addEventListener("hashchange", () => {
+      if (!location.hash) location.reload();
+    });
   window.addEventListener("keydown", (e) => {
     if (!account()) return;
     if (e.key === "Escape") {

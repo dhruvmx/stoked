@@ -2,6 +2,14 @@
 
 A local-first meeting notebook for Tauri 2 and the web. The React 19 interface runs on Vite, TypeScript, Tailwind 4 and Framer Motion. The Rust application owns capture, SQLite, transcription and AI requests. Sign in locally without Google, telemetry or a meeting bot.
 
+## Download and deployment
+
+[Web app](https://stoked-dhruvmx.vercel.app/) · [Windows x64 release](https://github.com/dhruvmx/stoked/releases/latest)
+
+Unzip the whole Windows archive into a writable folder and open stoked.exe. Keep the DLLs alongside it. Requires Microsoft WebView2 Runtime. This portable build is unsigned and does not install an updater. Compare the ZIP SHA-256 with the release checksum before use. Install speech weights via Settings and run Ollama separately for offline summaries.
+
+Deploy the repository root as Vite on Vercel with npm ci and npm run build. Three Node functions provide GET /api/health and POST /api/stoked/chat and /api/stoked/transcribe. No shared provider credentials or server-side meeting storage. The API accepts explicit approval, validates origins, restricts destinations, caps the payload at 2 MiB and limits each instance to 24 concurrent requests. Keys and content pass through the server for provider calls. The handlers do not persist them. Platform and provider retention policies apply. Before high-volume deployment, configure edge rate limiting and budget alerts, run concurrency tests against representative workloads and check platform logs for errors. Per-instance limits are not a global quota. The health route reports function availability only.
+
 ## Run
 
 Use Node 24 and npm. From the repository root, run these commands.
@@ -11,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/#/home when Vite listens on IPv4, or use the exact local URL Vite prints. Stick with one address. Browsers isolate data by hostname and port. The browser uses localStorage and Web Audio. Microphone levels and optional shared-tab audio are real. Speech activity produces labeled simulation rows. Disable automatic audio deletion to download WebM on stop. The browser does not run native speech models. Browser storage and desktop storage are separate. Keep one tab open for editing.
+Open http://127.0.0.1:5173/#/home when Vite listens on IPv4, or use the exact local URL Vite prints. Stick with one address. Browsers isolate data by hostname and port. The browser uses localStorage and Web Audio. Microphone levels and optional shared-tab audio are real. Manual notes are the default. For optional browser transcription save a Groq or OpenAI key, choose that provider under Cloud transcription and approve each recording. A local AudioWorklet emits short mono 16 kHz WAV segments for transcription. Browser speaker names are not inferred. Disable automatic audio deletion to download WebM on stop. The browser does not run native speech models. Browser storage and desktop storage are separate. Keep one tab open for editing.
 
 For desktop, install [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), stable Rust, CMake, a C++ compiler and libclang for bindgen. Use MSVC on Windows. Linux also needs ALSA development headers. Stop the web dev command before running desktop since Tauri starts Vite on the same port.
 
@@ -31,7 +39,7 @@ Open the workspace name above New Capture to create, rename or switch workspaces
 
 1. In **Settings → AI Models**, select OpenAI, Anthropic, Gemini or Groq and enter a model ID available to your account. Ollama remains the default.
 2. Paste your personal API key. Choose **Use for session**, or check **Save encrypted** and select **Save key**. A session key replaces a saved key for that provider. Temporary keys clear when you switch workspaces, sign out or reload.
-3. **Test connection** sends a short prompt without meeting data after confirmation. Cloud requests may cost money. Requests use the desktop Rust client or the localhost Vite server in development and preview. A static dist folder alone cannot proxy BYOK requests.
+3. **Test connection** sends a short prompt without meeting data after confirmation. Cloud requests may cost money. Requests use the desktop Rust client or the Vercel API in production and localhost Vite middleware in development and preview. A static dist folder alone cannot proxy BYOK requests.
 4. Select **Generate notes** or ask about a meeting. Confirm the destination and preview before sending. Secrets are excluded from meeting exports. Do not put API keys into notes or templates.
 
 ## First capture
@@ -71,6 +79,6 @@ cargo test
 cargo build
 ```
 
-The six routes use hash navigation for embedded webviews. The main window owns state. A BroadcastChannel connects the transparent overlay and popover. The interface is based on the supplied Stitch designs with local icons, initials and sample data. Idle memory depends on the OS webview and has not been benchmarked. This is a development build. Validate recording, privacy controls, integrations and model accuracy in your environment before using it for sensitive calls.
+The six routes use hash navigation for embedded webviews. The main window owns state. A BroadcastChannel connects the transparent overlay and popover. The interface is based on the supplied Stitch designs with local icons, initials and sample data. Idle memory depends on the OS webview and has not been benchmarked. The Windows release is a beta. Validate recording, privacy controls, integrations and model accuracy in your environment before using it for sensitive calls.
 
 MIT. See [license](LICENSE) and [third-party notices](public/NOTICE.txt).

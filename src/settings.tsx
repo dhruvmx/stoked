@@ -273,35 +273,54 @@ export function Settings() {
         <article>
           <h2>Speech recognition</h2>
           {!desktop && (
-            <p>
-              Browser mode simulates transcripts. Local speech models require
-              the desktop app.
-            </p>
+            <>
+              <label className="row">
+                Cloud transcription
+                <select
+                  value={s.webSpeech || "Off"}
+                  onChange={(e) => {
+                    s.webSpeech = e.target.value;
+                    save();
+                  }}
+                >
+                  <option value="Off">Off · manual notes</option>
+                  <option>Groq</option>
+                  <option>OpenAI</option>
+                </select>
+              </label>
+              <p>
+                For speech recognition, add the corresponding key below. You’ll
+                approve audio sharing before each capture. Offline transcription
+                is available on desktop.
+              </p>
+            </>
           )}
-          <div className="row">
-            <select
-              disabled={!desktop || !!ui.progress}
-              value={s.stt}
-              onChange={(e) => {
-                s.stt = e.target.value;
-                save();
-              }}
-            >
-              {["distil-small.en", "large-v3-turbo-q5_0", "Parakeet"].map(
-                (x) => (
-                  <option key={x}>{x}</option>
-                ),
+          {desktop && (
+            <div className="row">
+              <select
+                disabled={!desktop || !!ui.progress}
+                value={s.stt}
+                onChange={(e) => {
+                  s.stt = e.target.value;
+                  save();
+                }}
+              >
+                {["distil-small.en", "large-v3-turbo-q5_0", "Parakeet"].map(
+                  (x) => (
+                    <option key={x}>{x}</option>
+                  ),
+                )}
+              </select>
+              {s.stt === "Parakeet" ? (
+                <p>Install sherpa-onnx and weights as described in README.</p>
+              ) : (
+                <button disabled={!desktop || !!ui.progress} onClick={download}>
+                  <Download />
+                  {ui.progress || "Download from Hugging Face"}
+                </button>
               )}
-            </select>
-            {s.stt === "Parakeet" ? (
-              <p>Install sherpa-onnx and weights as described in README.</p>
-            ) : (
-              <button disabled={!desktop || !!ui.progress} onClick={download}>
-                <Download />
-                {ui.progress || "Download from Hugging Face"}
-              </button>
-            )}
-          </div>
+            </div>
+          )}
           {ui.progress && (
             <progress
               max={100}

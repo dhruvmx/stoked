@@ -626,7 +626,13 @@ export function Workspace({ m }: { m: Meeting }) {
             <AudioLines /> Live Speaker Transcript
           </h2>
           {!desktop && live && (
-            <small className="amber">Web simulation · audio levels only</small>
+            <small className="amber">
+              {ui.speech === "Off"
+                ? "Manual notes · transcription off"
+                : ui.speech === "Stopped"
+                  ? "Transcription stopped"
+                  : ui.speech + " · cloud transcription"}
+            </small>
           )}
           <div className="overflow-auto">
             {m.lines.map((l, i) => (

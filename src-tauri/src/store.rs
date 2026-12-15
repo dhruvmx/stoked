@@ -86,12 +86,36 @@ pub async fn save(
     data: String,
     reindex: bool,
     wipe: bool,
+    append: Option<String>,
 ) -> Result<(), String> {
     let mut db = open(&app, &space)?;
     let tx = db.transaction().map_err(err)?;
     tx.execute("REPLACE INTO workspace VALUES(1,?)", [&data])
         .map_err(err)?;
     let state: Value = serde_json::from_str(&data).map_err(err)?;
+    // Capture writes exactly one new line. Rebuild on load, deletion or retention.
+    if let Some(id) = append.filter(|_| !wipe && reindex) {
+        let lines = state["meetings"]
+            .as_array()
+            .and_then(|rows| rows.iter().find(|m| m["id"] == id))
+            .and_then(|m| m["lines"].as_array())
+            .ok_or("Unknown meeting")?;
+        let text = lines
+            .last()
+            .and_then(|q| q["text"].as_str())
+            .ok_or("Missing quote")?;
+        tx.execute(
+            "INSERT INTO quotes(body,meeting,idx) VALUES(?,?,?)",
+            params![text, id, lines.len() - 1],
+        )
+        .map_err(err)?;
+        tx.execute(
+            "INSERT INTO vectors VALUES(?,?)",
+            params![tx.last_insert_rowid(), embedding(text)],
+        )
+        .map_err(err)?;
+        return tx.commit().map_err(err);
+    }
     if reindex || wipe {
         tx.execute_batch("DELETE FROM quotes; DELETE FROM vectors;")
             .map_err(err)?;

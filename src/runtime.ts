@@ -219,6 +219,7 @@ export const history: {
   refs: { m: Meeting; i: number }[];
 }[] = [];
 export const ui = {
+  speech: "Off",
   changing: false,
   scope: "",
   question: "",
@@ -278,7 +279,7 @@ export function notice(message: unknown) {
 let saveError = false;
 let pending = Promise.resolve(),
   delay = 0;
-export function save(reindex = false, wipe = false) {
+export function save(reindex = false, wipe = false, append?: string) {
   if (!session) return;
   const owner = session,
     space = owner.account.current;
@@ -288,7 +289,14 @@ export function save(reindex = false, wipe = false) {
     const data = JSON.stringify(db);
     pending = pending
       .then(async () => {
-        if (desktop) await invoke("save", { space, data, reindex, wipe });
+        if (desktop)
+          await invoke("save", {
+            space,
+            data,
+            reindex,
+            wipe,
+            append: append ?? null,
+          });
         else
           localStorage.setItem(
             "stoked.data." + space,
@@ -412,9 +420,7 @@ async function askModel(prompt: string, testing = false) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.answer)
-      throw Error(
-        data.error || "Run the local Stoked server to use cloud models.",
-      );
+      throw Error(data.error || "Cloud request failed. Check your connection.");
     return String(data.answer);
   }
   const response = await fetch("http://127.0.0.1:11434/api/generate", {
@@ -596,8 +602,26 @@ async function devices() {
         }));
   refresh();
 }
+import { transcriber } from "./speech";
+let finishSpeech: (() => Promise<void>) | undefined;
 async function webAudio(m: Meeting) {
   const s = db.settings;
+  const speech = s.webSpeech || "Off";
+  if (speech !== "Off") {
+    if (!credential(speech))
+      throw Error(
+        "Set a " + speech + " API key in Settings → AI Models first.",
+      );
+    if (
+      !confirm(
+        "Send meeting audio in short segments through the Stoked server to " +
+          speech +
+          " for this recording? Provider policies and fees apply. Confirm everyone agreed to cloud transcription.",
+      )
+    )
+      throw Error("Capture canceled.");
+  }
+  ui.speech = speech;
   if (s.system !== "off") {
     const screen = await navigator.mediaDevices.getDisplayMedia({
       video: true,
@@ -612,7 +636,7 @@ async function webAudio(m: Meeting) {
       audio: s.mic ? { deviceId: { exact: s.mic } } : true,
     }),
   );
-  ctx = new AudioContext();
+  ctx = new AudioContext(speech === "Off" ? {} : { sampleRate: 16000 });
   await ctx.resume();
   const dest = ctx.createMediaStreamDestination();
   const meters = streams.map((stream) => {
@@ -622,6 +646,18 @@ async function webAudio(m: Meeting) {
     source.connect(dest);
     return meter;
   });
+  if (speech !== "Off")
+    finishSpeech = await transcriber(
+      ctx,
+      meters,
+      speech,
+      credential(speech),
+      (text, t) => line({ text, t, speaker: "Meeting" }),
+      (message) => {
+        ui.speech = "Stopped";
+        notice(message);
+      },
+    );
   if (s.keep) {
     const chunks: Blob[] = [];
     rec = new MediaRecorder(dest.stream);
@@ -642,24 +678,18 @@ async function webAudio(m: Meeting) {
       return Math.sqrt(buf.reduce((a, b) => a + b * b, 0) / buf.length);
     });
     levels([v[0], v[1] || 0]);
-    if (
-      Math.max(...v) > 0.008 &&
-      (!m.lines.length || ui.elapsed - m.lines.at(-1)!.t >= 6)
-    )
-      line({
-        speaker: v[1] > v[0] ? "System" : "You",
-        t: ui.elapsed,
-        text: "[Browser simulation] Voice activity detected. Desktop transcription required.",
-      });
   }, 100);
   void devices();
 }
-function release() {
+async function release() {
+  const finish = finishSpeech;
+  finishSpeech = undefined;
   clearInterval(frame);
   rec?.stop();
   rec = undefined;
   streams.forEach((s) => s.getTracks().forEach((t) => t.stop()));
   streams = [];
+  if (finish) await finish();
   void ctx?.close();
   ctx = undefined;
 }
@@ -671,7 +701,7 @@ function line(q: Line) {
       m.notes += "\n" + q.text;
     }
     m.lines.push(q);
-    save(true);
+    save(true, false, m.id);
     if (
       desktop &&
       db.settings.provider === "Ollama" &&
@@ -742,7 +772,7 @@ export async function begin(title: string) {
     save(true);
     go("meetings/" + m.id);
   } catch (e) {
-    release();
+    await release();
     ui.phase = "Idle";
     notice(e);
   }
@@ -779,7 +809,7 @@ export async function control(action: string) {
     refresh();
     try {
       if (desktop) await invoke("stop");
-      else release();
+      else await release();
     } catch (e) {
       notice(e);
     }

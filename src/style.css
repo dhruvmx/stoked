@@ -877,3 +877,133 @@ kbd {
     min-width: 0;
   }
 }
+aside .brand {
+  width: fit-content;
+  text-decoration: none;
+  transition: scale 0.16s;
+}
+aside .brand:hover {
+  scale: 1.04;
+}
+aside .brand:active {
+  scale: 0.97;
+}
+:root {
+  --clay-edge:
+    inset 0 1px 2px #ffffff45, inset 0 -3px 5px #0004, 0 3px 6px #0005;
+  --press: inset 0 3px 6px #0005, inset 0 -1px #ffffff25;
+}
+button:not(
+  .space-picker,
+  .check,
+  .auth-link button,
+  .password-field button,
+  .orb,
+  .toast,
+  .assurance,
+  .floating button
+) {
+  box-shadow: var(--clay-edge);
+  min-height: 34px;
+}
+button.tiny {
+  min-height: 30px;
+  padding-inline: 10px;
+}
+button[role="switch"] {
+  min-height: 24px !important;
+  height: 24px;
+  width: 39px;
+  padding: 4px;
+}
+button[role="switch"] i {
+  box-shadow:
+    0 2px 4px #0005,
+    inset 0 -2px 3px #9995;
+}
+.island button:not(.danger),
+.mini .inline button,
+.floating button {
+  background: linear-gradient(#33333d, #18181d);
+  box-shadow: var(--clay-edge);
+}
+.island button:hover,
+.mini .inline button:hover,
+.floating button:hover {
+  background: #484653;
+}
+button:active:not(:disabled) {
+  scale: 0.96;
+  box-shadow: var(--press) !important;
+}
+button:disabled {
+  opacity: 0.6;
+}
+.check {
+  width: 24px;
+  height: 24px;
+  box-shadow: var(--press);
+  border-radius: 9px;
+}
+.check[aria-pressed="true"] {
+  box-shadow: var(--clay-edge);
+}
+@media (max-width: 640px) {
+  aside .brand {
+    display: flex;
+    margin: 0;
+  }
+  aside .brand b {
+    width: 28px;
+    height: 28px;
+  }
+  nav a {
+    padding: 4px;
+  }
+  aside {
+    gap: 2px;
+  }
+  .island button {
+    font-size: 11px !important;
+    padding: 4px;
+  }
+  .island button:first-child {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.auth-screen {
+  background:
+    radial-gradient(ellipse at 54% 18%, #32170d88, transparent 55%), #080807;
+}
+.auth-panel {
+  background: linear-gradient(145deg, #221d1ad9, #111110eb);
+}
+.auth-panel .primary {
+  background: linear-gradient(#ff9a63, #ff7838);
+  color: #130900;
+}
+.auth-panel .auth-link button,
+.auth-panel .password-field button {
+  color: #ffab79;
+}
+.auth-panel input:focus-visible {
+  outline-color: #ff914e;
+}
+.auth-panel .auth-link button {
+  min-height: 28px;
+}
+aside .brand img {
+  flex: none;
+}
+@media (max-width: 640px) {
+  aside .brand img {
+    width: 24px;
+    height: 26px;
+  }
+}
