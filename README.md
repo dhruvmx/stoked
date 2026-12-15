@@ -1,23 +1,27 @@
 # Stoked
 
-**Who promised to send the invite list?** Watch Stoked trace a deadline back to the original conversation in 30 seconds.
+**Friday or Monday?** Watch Stoked find the launch date in a meeting transcript, jump to the original quote, and turn the decision into a task.
 
-https://github.com/user-attachments/assets/beaa7711-4e38-4c50-aca7-816fd1e6ec51
+https://github.com/user-attachments/assets/ec21452d-863a-4fd7-b79d-046456b81f19
 
-[Open the video](https://github.com/user-attachments/assets/beaa7711-4e38-4c50-aca7-816fd1e6ec51) · [English captions](docs/Stoked.vtt)
+[Watch the 30-second demo](https://github.com/user-attachments/assets/ec21452d-863a-4fd7-b79d-046456b81f19) · [English captions](docs/Stoked.vtt)
 
 <details>
-<summary>Read the transcript</summary>
+<summary>Read the transcript and demo notes</summary>
 
-Listen for the deadline in this meeting.
+**Sam** — Wait, are we launching Friday or Monday?
 
-> **Theo** — I’ll send the invite list to Maya by Wednesday afternoon.
+Stoked takes notes. No bot joins your call. Get permission, start a capture, and follow the live transcript.
 
-An hour later, you remember the list. But when’s it due? With everyone’s permission, Stoked transcribes the meeting.
+After the call, ask Stoked, “When do we launch?” Click the timestamp to see the original quote.
 
-Ask who promised to send the list. Click the timestamp to check the quote.
+**Alex** — Friday’s the rehearsal. We launch Monday.
 
-There’s Theo, and there’s the deadline. Wednesday afternoon. That’s Stoked.
+Generate notes to see what you decided, and check off your follow-up.
+
+Stoked. Local-first meeting notes.
+
+*This walkthrough uses the Stoked desktop interface with fictional meeting data, scripted AI responses and synthetic voices. See the setup instructions below to configure transcription and AI models.*
 
 </details>
 
