@@ -50,9 +50,14 @@ function draw(t: number) {
   const next = Math.min(2, Math.floor(t / 6));
   if (next === scene) return;
   scene = next;
-  ["speaker", "said", "type", "note"].forEach(
-    (id, i) => (el(id).textContent = examples[scene][i]),
-  );
+  document
+    .querySelectorAll<HTMLButtonElement>(".cue")
+    .forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === scene));
+    });
+    ["speaker", "said", "type", "note"].forEach(
+      (id, i) => (el(id).textContent = examples[scene][i]),
+    );
   if (!reduced.matches)
     gsap.fromTo(
       ".sample-text",
@@ -78,11 +83,19 @@ el("demo").onclick = () => {
   });
   toggle(true);
 };
-document.querySelectorAll<HTMLButtonElement>(".cue").forEach(button=>button.onclick=()=>{
- toggle(false);draw(Number(button.dataset.time))
- slider.focus({preventScroll:true})
- el('example').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
-})
+document.querySelectorAll<HTMLButtonElement>(".cue").forEach(
+  (button) =>
+    (button.onclick = () => {
+      toggle(false);
+      draw(Number(button.dataset.time));
+      if (matchMedia("(max-width:800px)").matches) return;
+      slider.focus({ preventScroll: true });
+      el("example").scrollIntoView({
+        block: "center",
+        behavior: reduced.matches ? "instant" : "smooth",
+      });
+    }),
+);
 draw(0);
 const hero = el("glass");
 let visible = true;
@@ -97,6 +110,10 @@ const tick = (time: number, delta: number) => {
   lenis?.raf(time * 1000);
   if (!reduced.matches && visible)
     hero.style.scale = String(1.005 + Math.sin(time * 0.85) * 0.005);
+  if (!reduced.matches && visible)
+    hero.style.opacity = String(
+      0.91 + 0.09 * Math.cos((position * Math.PI) / 3),
+    );
   if (playing && !document.hidden) {
     draw(Math.min(18, position + delta / 1000));
     if (position === 18) toggle(false);
