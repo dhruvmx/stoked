@@ -1,5 +1,26 @@
 # Stoked
 
+**Who promised to send the invite list?** Watch Stoked trace a deadline back to the original conversation in 30 seconds.
+
+https://github.com/user-attachments/assets/beaa7711-4e38-4c50-aca7-816fd1e6ec51
+
+[Open the video](https://github.com/user-attachments/assets/beaa7711-4e38-4c50-aca7-816fd1e6ec51) · [English captions](docs/Stoked.vtt)
+
+<details>
+<summary>Read the transcript</summary>
+
+Listen for the deadline in this meeting.
+
+> **Theo** — I’ll send the invite list to Maya by Wednesday afternoon.
+
+An hour later, you remember the list. But when’s it due? With everyone’s permission, Stoked transcribes the meeting.
+
+Ask who promised to send the list. Click the timestamp to check the quote.
+
+There’s Theo, and there’s the deadline. Wednesday afternoon. That’s Stoked.
+
+</details>
+
 A local-first meeting notebook for Tauri 2 and the web. The React 19 interface runs on Vite, TypeScript, Tailwind 4 and Framer Motion. The Rust application owns capture, SQLite, transcription and AI requests. Sign in locally without Google, telemetry or a meeting bot.
 
 ## Download and deployment
